@@ -26,3 +26,21 @@ export const updateRiderLocation = async(req,res) =>{
         })
     }
 }
+
+export const getRiderLocation = async(req,res) =>{
+    try{
+        const {id} = req.params;
+        const location = await RiderLocation.getLocation(id);
+        if(!location){
+            return res.status(404).json({
+                message: "Location not found"
+            })
+        }
+    }
+    catch(err){
+        console.log(err);
+        res.status(500).json({
+            message : err.message
+        })
+    }
+}
