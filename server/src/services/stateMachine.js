@@ -8,7 +8,7 @@ const transition = {
 }
 
 const isValidateTransition = (currentStatus,nextStatus) =>{
-    return transition[currentStatus]?.include(nextStatus);
+    return transition[currentStatus]?.includes(nextStatus);
 }
 
 export{transition,isValidateTransition};

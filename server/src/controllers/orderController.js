@@ -69,7 +69,7 @@ export const  updateOrderStatus = async(req,res) =>{
                 message : `Invalid status ${order.status} to ${status};`
             })
         }
-        const updateOrder = await order.updateOrderStatus(id,status);
+        const updateOrder = await Order.updateOrderStatus(id,status);
         res.status(200).json(updateOrder)
     }
     catch(err){
