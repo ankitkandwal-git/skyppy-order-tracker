@@ -11,4 +11,5 @@ app.get('/',(req,res)=>{
     res.send("Skyapp backend running")
 })
 app.use('/orders',orderRoutes)
+app.use('/orders',orderRoutes)
 export default app;
