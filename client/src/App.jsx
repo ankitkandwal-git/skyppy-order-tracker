@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import Customer from "./pages/Customer";
-import Admin from "./pages/Admin";
+import Customer from "./pages/CustomerPage";
+import Admin from "./pages/AdminPage";
 
 function App() {
     return (

@@ -28,8 +28,27 @@ const AdminPage = () => {
   }, []);
 
   useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    let active = true;
+    api
+      .get("/orders")
+      .then(({ data }) => {
+        if (active) setOrders(Array.isArray(data?.orders) ? data.orders : []);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+              "Failed to load orders. Please check your server connection."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleCreateOrder = async (e) => {
     e.preventDefault();
