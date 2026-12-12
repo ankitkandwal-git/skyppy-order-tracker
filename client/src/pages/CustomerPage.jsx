@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { motion } from "framer-motion";
+import toast from "react-hot-toast";
+import { FiAlertCircle } from "react-icons/fi";
 import api from "../services/api";
-import socket from "../services/socket";
+import { useSocket } from "../hooks/useSocket";
 import OrderDetails from "../components/customer/OrderDetails";
 import LiveStatus from "../components/customer/LiveStatus";
 import RideMap from "../components/customer/RideMap";
-import "./CustomerDashboard.css";
+import Loader from "../components/common/Loader";
 
 const CustomerPage = () => {
   const { id } = useParams();
+  const { socket, status: socketStatus } = useSocket();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(Boolean(id));
   const [error, setError] = useState(id ? "" : "No order ID provided.");
   const [location, setLocation] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const [connected, setConnected] = useState(socket.connected);
 
   useEffect(() => {
     if (!id) return;
@@ -41,10 +44,11 @@ const CustomerPage = () => {
         }
       } catch (err) {
         if (!active) return;
-        setError(
+        const msg =
           err.response?.data?.message ||
-            "Unable to load order details. Please check the order ID."
-        );
+          "Unable to load order details. Please check the order ID.";
+        setError(msg);
+        toast.error(msg);
       } finally {
         if (active) setLoading(false);
       }
@@ -58,9 +62,6 @@ const CustomerPage = () => {
   }, [id]);
 
   useEffect(() => {
-    const handleConnect = () => setConnected(true);
-    const handleDisconnect = () => setConnected(false);
-
     const handleLocationUpdated = (payload) => {
       if (!payload) return;
       if (
@@ -78,55 +79,56 @@ const CustomerPage = () => {
       setLastUpdated(payload.updatedAt || Date.now());
     };
 
-    socket.on("connect", handleConnect);
-    socket.on("disconnect", handleDisconnect);
     socket.on("locationUpdated", handleLocationUpdated);
-
-    if (!socket.connected) {
-      socket.connect();
-    }
-
     return () => {
-      socket.off("connect", handleConnect);
-      socket.off("disconnect", handleDisconnect);
       socket.off("locationUpdated", handleLocationUpdated);
     };
-  }, [id]);
+  }, [id, socket]);
 
   return (
-    <div className="customer-page">
-      <header className="customer-header">
-        <h1 className="customer-title">Track Your Order</h1>
-        <p className="customer-subtitle">
-          Real-time delivery updates powered by Skyppy
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="mx-auto max-w-5xl space-y-6"
+    >
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Track Your Order
+        </h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Real-time delivery updates powered by Socket.IO
         </p>
-      </header>
+      </div>
 
       {error && (
-        <div className="alert-error" role="alert">
-          {error}
+        <div
+          role="alert"
+          className="flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+        >
+          <FiAlertCircle className="h-5 w-5 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="card customer-state">
-          <div className="spinner" aria-hidden="true" />
-          <p>Loading order details...</p>
+        <div className="rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900/70">
+          <Loader label="Loading order tracking..." />
         </div>
       ) : (
         order && (
-          <>
+          <div className="space-y-6">
             <OrderDetails order={order} />
             <LiveStatus
               location={location}
               lastUpdated={lastUpdated}
-              connected={connected}
+              socketStatus={socketStatus}
             />
             <RideMap location={location} />
-          </>
+          </div>
         )
       )}
-    </div>
+    </motion.div>
   );
 };
 

@@ -1,26 +1,75 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import toast from "react-hot-toast";
+import {
+  FiCheckCircle,
+  FiClock,
+  FiNavigation,
+  FiPackage,
+  FiPlus,
+  FiRefreshCw,
+  FiShoppingBag,
+  FiTruck,
+} from "react-icons/fi";
 import api from "../services/api";
 import OrderTable from "../components/admin/OrderTable";
-import "./AdminDashboard.css";
+import { Spinner } from "../components/common/Loader";
+
+const STAT_CARDS = [
+  {
+    key: "total",
+    label: "Total Orders",
+    icon: FiShoppingBag,
+    gradient: "from-blue-600 to-indigo-600",
+  },
+  {
+    key: "PLACED",
+    label: "Placed",
+    icon: FiClock,
+    gradient: "from-sky-500 to-blue-600",
+  },
+  {
+    key: "ACCEPTED",
+    label: "Accepted",
+    icon: FiCheckCircle,
+    gradient: "from-amber-500 to-orange-500",
+  },
+  {
+    key: "PICKED_UP",
+    label: "Picked Up",
+    icon: FiPackage,
+    gradient: "from-orange-500 to-rose-500",
+  },
+  {
+    key: "DELIVERED",
+    label: "Delivered",
+    icon: FiTruck,
+    gradient: "from-emerald-500 to-teal-600",
+  },
+  {
+    key: "simulating",
+    label: "Live Riders",
+    icon: FiNavigation,
+    gradient: "from-violet-600 to-purple-600",
+  },
+];
 
 const AdminPage = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [creating, setCreating] = useState(false);
   const [simulatingIds, setSimulatingIds] = useState([]);
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
-    setError("");
     try {
       const { data } = await api.get("/orders");
       setOrders(Array.isArray(data?.orders) ? data.orders : []);
     } catch (err) {
-      setError(
+      toast.error(
         err.response?.data?.message ||
-          "Failed to load orders. Please check your server connection."
+          "Failed to load orders. Check server connection."
       );
     } finally {
       setLoading(false);
@@ -36,9 +85,9 @@ const AdminPage = () => {
       })
       .catch((err) => {
         if (active) {
-          setError(
+          toast.error(
             err.response?.data?.message ||
-              "Failed to load orders. Please check your server connection."
+              "Failed to load orders. Check server connection."
           );
         }
       })
@@ -54,12 +103,11 @@ const AdminPage = () => {
     e.preventDefault();
     const trimmed = customerName.trim();
     if (!trimmed) {
-      setError("Please enter a customer name.");
+      toast.error("Please enter a customer name.");
       return;
     }
 
     setCreating(true);
-    setError("");
     try {
       const { data } = await api.post("/orders", { customerName: trimmed });
       const newOrder = data?.order ?? data;
@@ -67,15 +115,15 @@ const AdminPage = () => {
         setOrders((prev) => [newOrder, ...prev]);
       }
       setCustomerName("");
+      toast.success(`Order created for ${trimmed}`);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to create order.");
+      toast.error(err.response?.data?.message || "Failed to create order.");
     } finally {
       setCreating(false);
     }
   };
 
-  const handleStatusUpdate = async (orderId, nextStatus) => {
-    setError("");
+  const handleStatusUpdate = useCallback(async (orderId, nextStatus) => {
     try {
       const { data } = await api.patch(`/orders/${orderId}/status`, {
         status: nextStatus,
@@ -84,96 +132,155 @@ const AdminPage = () => {
       setOrders((prev) =>
         prev.map((order) =>
           order.id === orderId
-            ? { ...order, ...updatedOrder, status: updatedOrder?.status || nextStatus }
+            ? {
+                ...order,
+                ...updatedOrder,
+                status: updatedOrder?.status || nextStatus,
+              }
             : order
         )
       );
+      toast.success(`Order #${orderId} updated to ${nextStatus.replace("_", " ")}`);
     } catch (err) {
-      setError(
+      toast.error(
         err.response?.data?.message ||
           `Failed to update order #${orderId} status.`
       );
       throw err;
     }
-  };
+  }, []);
 
-  const handleStartSimulation = async (orderId) => {
-    setError("");
+  const handleStartSimulation = useCallback(async (orderId) => {
     try {
       await api.post(`/simulate/${orderId}`);
       setSimulatingIds((prev) =>
         prev.includes(orderId) ? prev : [...prev, orderId]
       );
+      toast.success(`Rider simulation started for Order #${orderId}`);
     } catch (err) {
-      setError(
+      toast.error(
         err.response?.data?.message ||
-          `Failed to start simulation for order #${orderId}.`
+          `Failed to start simulation for Order #${orderId}.`
       );
     }
-  };
+  }, []);
 
-  const activeCount = orders.filter((o) => o.status !== "DELIVERED").length;
+  const stats = useMemo(() => {
+    const counts = {
+      total: orders.length,
+      PLACED: 0,
+      ACCEPTED: 0,
+      PICKED_UP: 0,
+      DELIVERED: 0,
+      simulating: simulatingIds.length,
+    };
+    for (const o of orders) {
+      if (counts[o.status] !== undefined) counts[o.status] += 1;
+    }
+    return counts;
+  }, [orders, simulatingIds.length]);
 
   return (
-    <div className="admin-page">
-      <header className="admin-header">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="mx-auto max-w-7xl space-y-6"
+    >
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="admin-title">Skyppy Admin Dashboard</h1>
-          <p className="admin-subtitle">
-            Manage incoming orders, status transitions, and rider simulations
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Admin Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Monitor incoming orders, dispatch riders, and control delivery states.
           </p>
         </div>
-        <div className="admin-stats">
-          <span className="stat-pill">Total: {orders.length}</span>
-          <span className="stat-pill">Active: {activeCount}</span>
-        </div>
-      </header>
 
-      {error && (
-        <div className="alert alert-error" role="alert">
-          <span>{error}</span>
-          <button
-            type="button"
-            className="alert-close"
-            onClick={() => setError("")}
-            aria-label="Dismiss error"
-          >
-            &times;
-          </button>
-        </div>
-      )}
+        <button
+          type="button"
+          onClick={fetchOrders}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          <FiRefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
+      </div>
 
-      <section className="card">
-        <h2 className="card-title">Create New Order</h2>
-        <form className="create-order-form" onSubmit={handleCreateOrder}>
+      {/* Analytics Cards */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {STAT_CARDS.map((card) => {
+          const Icon = card.icon;
+          return (
+            <motion.div
+              key={card.key}
+              whileHover={{ y: -2 }}
+              className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900/70"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {card.label}
+                </span>
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br ${card.gradient} text-white shadow-xs`}
+                >
+                  <Icon className="h-4 w-4" />
+                </div>
+              </div>
+              <motion.p
+                key={stats[card.key]}
+                initial={{ scale: 0.9, opacity: 0.6 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white"
+              >
+                {stats[card.key]}
+              </motion.p>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Create Order Card */}
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/70">
+        <h2 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
+          Create New Order
+        </h2>
+        <form
+          onSubmit={handleCreateOrder}
+          className="flex flex-col gap-3 sm:flex-row sm:items-center"
+        >
           <input
             type="text"
-            className="input-field"
-            placeholder="Customer Name"
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="Enter customer name (e.g. Ankit)"
             disabled={creating}
+            aria-label="Customer Name"
+            className="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
           />
-          <button type="submit" className="btn btn-primary" disabled={creating}>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="submit"
+            disabled={creating}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/25 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {creating ? (
+              <Spinner size="sm" className="text-white" />
+            ) : (
+              <FiPlus className="h-4 w-4" />
+            )}
             {creating ? "Creating..." : "Create Order"}
-          </button>
+          </motion.button>
         </form>
       </section>
 
-      <section className="card">
-        <div className="table-header">
-          <h2 className="card-title" style={{ marginBottom: 0 }}>
-            Orders
-          </h2>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={fetchOrders}
-            disabled={loading}
-          >
-            {loading ? "Refreshing..." : "Refresh"}
-          </button>
-        </div>
+      {/* Orders Table Card */}
+      <section
+        id="orders"
+        className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900/70"
+      >
         <OrderTable
           orders={orders}
           loading={loading}
@@ -182,7 +289,7 @@ const AdminPage = () => {
           simulatingIds={simulatingIds}
         />
       </section>
-    </div>
+    </motion.div>
   );
 };
 
