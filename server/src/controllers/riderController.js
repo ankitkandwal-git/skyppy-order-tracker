@@ -1,5 +1,6 @@
 import RiderLocation from '../models/RiderLocation.js'
 import Order from '..//models/Order.js'
+import {getIo} from '../socket/socket.js'
 
 export const updateRiderLocation = async(req,res) =>{
     try{
@@ -17,6 +18,12 @@ export const updateRiderLocation = async(req,res) =>{
             longitide,
             latitude
         );
+        const io = getIo();
+        io.emit("locationUpdated",{
+            orderId:id,
+            latitude,
+            longitide
+        })
         res.status(201).json(location)
     }
     catch(err){
