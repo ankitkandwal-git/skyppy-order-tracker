@@ -1,19 +1,20 @@
-import express from 'express';
+import express from "express";
+import cors from "cors";
+import orderRoutes from "./routes/order.routes.js";
+import riderRoutes from "./routes/rider.routes.js";
+import simulationRoutes from "./routes/simulation.routes.js";
 
-import cors from 'cors';
-const PORT = process.env.PORT || 5000;
-const app  = express();
-import orderRoutes from './routes/orderRoutes.js'
-import riderRoutes from './routes/riderRoutes.js'
-import simulationRoutes from './routes/simulatorRoutes.js'
+const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-app.get('/',(req,res)=>{
-    res.send("Skyapp backend running")
-})
-app.use('/orders',orderRoutes)
-app.use('/orders',orderRoutes)
-app.use('/orders',riderRoutes)
-app.use('/simulate',simulationRoutes)
+app.get("/", (req, res) => {
+  res.send("Skyapp backend running");
+});
+
+app.use("/orders", orderRoutes);
+app.use("/orders", riderRoutes);
+app.use("/simulate", simulationRoutes);
+
 export default app;

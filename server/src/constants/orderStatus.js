@@ -1,0 +1,6 @@
+export const ORDER_STATUS = Object.freeze({
+  PLACED: "PLACED",
+  ACCEPTED: "ACCEPTED",
+  PICKED_UP: "PICKED_UP",
+  DELIVERED: "DELIVERED",
+});
