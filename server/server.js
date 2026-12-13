@@ -6,12 +6,16 @@ import {Server} from 'socket.io';
 const PORT = process.env.PORT || 5000;
 const server = http.createServer(app);
 import {initialSocket} from './src/socket/socket.js'
+import logger from './src/config/logger.js'
 pool.query("SELECT NOW()")
   .then(() => {
-    console.log("PostgreSQL connected");
+    logger.info("PostgreSQL connected");
   })
   .catch((err) => {
-    console.log(err.message);
+    logger.error(
+      { error: err.message, stack: err.stack },
+      "PostgreSQL connection failed"
+    );
   });
 
 const io = new Server(server,{
@@ -23,12 +27,12 @@ const io = new Server(server,{
 initialSocket(io)
 
 server.listen(PORT,()=>{
-  console.log(`Server running at ${PORT}`)
+  logger.info(`Server running on port ${PORT}`);  
 })
 
-io.on("connection",(socket)=>{
-   console.log("Client Connected",socket.id);
-   socket.on("disconnect",()=>{
-    console.log("Client Disconnected",socket.id)
-   })
-})
+io.on("connection", (socket) => {
+  logger.info({ socketId: socket.id }, "Client connected");
+  socket.on("disconnect", () => {
+    logger.info({ socketId: socket.id }, "Client disconnected");
+  });
+});

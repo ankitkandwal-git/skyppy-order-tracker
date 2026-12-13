@@ -3,7 +3,7 @@ import cors from "cors";
 import orderRoutes from "./routes/order.routes.js";
 import riderRoutes from "./routes/rider.routes.js";
 import simulationRoutes from "./routes/simulation.routes.js";
-
+import loggerMiddleware  from "./middleware/logger.middleware.js";
 const app = express();
 
 app.use(cors());
@@ -16,5 +16,5 @@ app.get("/", (req, res) => {
 app.use("/orders", orderRoutes);
 app.use("/orders", riderRoutes);
 app.use("/simulate", simulationRoutes);
-
+app.use(loggerMiddleware)
 export default app;
