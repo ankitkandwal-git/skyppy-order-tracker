@@ -16,16 +16,16 @@ export const createOrderSchema = z.object({
 
 /** schema for updating order status */
 
-export const updateOrderStatus = z.object({
+export const updateOrderStatusSchema = z.object({
     body:z.object({
-        status: z.enum({
-            ORDER_STATUS:PLACED,
-            ORDER_STATUS:ACCEPTED,
-            ORDER_STATUS:PICKED_UP,
-            ORDER_STATUS:DELIVERED
-        }),
+        status: z.enum([
+            ORDER_STATUS.PLACED,
+            ORDER_STATUS.ACCEPTED,
+            ORDER_STATUS.PICKED_UP,
+            ORDER_STATUS.DELIVERED,
+        ]),
     }),
-    parmas:z.object({
+    params:z.object({
         id:z.coerce.number().int().positive(),
     })
 })
@@ -34,6 +34,6 @@ export const updateOrderStatus = z.object({
 
 export const orderIdSchema = z.object({
     params: z.object({
-        id:z.corence.number().int().positive(),
+        id:z.coerce.number().int().positive(),
     })
 })

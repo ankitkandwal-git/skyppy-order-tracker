@@ -6,17 +6,13 @@ import {
   getOrderbyId,
   updateOrderStatus,
 } from "../controllers/order.controller.js";
-import{createOrderSchema,updateOrderStatus,orderIdSchema} 
+import{createOrderSchema,updateOrderStatusSchema,orderIdSchema} 
 from '../validators/order.validator.js'
 const router = express.Router();
 
-router.post("/", createOrder);
+router.post("/", validate(createOrderSchema), createOrder);
 router.get("/", getAllOrder);
-router.get("/:id", getOrderbyId);
-router.patch("/:id/status", updateOrderStatus);
+router.get("/:id", validate(orderIdSchema), getOrderbyId);
+router.patch("/:id/status", validate(updateOrderStatusSchema), updateOrderStatus);
 
-// routing of validate request
-router.post('/',validate(createOrderSchema))
-router.get('/"id',validate(getOrderbyId))
-router.patch('/:id/status',updateOrderStatus)
 export default router;
