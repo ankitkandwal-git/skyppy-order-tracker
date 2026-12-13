@@ -15,3 +15,25 @@ export const createOrderSchema = z.object({
 })
 
 /** schema for updating order status */
+
+export const updateOrderStatus = z.object({
+    body:z.object({
+        status: z.enum({
+            ORDER_STATUS:PLACED,
+            ORDER_STATUS:ACCEPTED,
+            ORDER_STATUS:PICKED_UP,
+            ORDER_STATUS:DELIVERED
+        }),
+    }),
+    parmas:z.object({
+        id:z.coerce.number().int().positive(),
+    })
+})
+
+/** schema validatiob for order id */
+
+export const orderIdSchema = z.object({
+    params: z.object({
+        id:z.corence.number().int().positive(),
+    })
+})
