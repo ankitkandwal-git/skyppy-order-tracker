@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import corsOptions from "./config/cors.js";
 import helmet from "helmet";
 import orderRoutes from "./routes/order.routes.js";
 import riderRoutes from "./routes/rider.routes.js";
@@ -8,7 +9,7 @@ import loggerMiddleware  from "./middleware/logger.middleware.js";
 import errorMiddleware  from "./middleware/error.middleware.js";
 const app = express();
 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(helmet())
 
