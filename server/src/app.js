@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import corsOptions from "./config/cors.js";
 import helmet from "helmet";
+import rateLimiter from "./config/rateLimiter.js";
 import orderRoutes from "./routes/order.routes.js";
 import riderRoutes from "./routes/rider.routes.js";
 import simulationRoutes from "./routes/simulation.routes.js";
@@ -12,6 +13,7 @@ const app = express();
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(helmet())
+app.use(rateLimiter)
 
 app.get("/", (req, res) => {
   res.send("Skyapp backend running");
