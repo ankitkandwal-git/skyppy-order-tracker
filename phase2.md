@@ -1,5 +1,15 @@
+```````````````` PHASE 2 RoadMap````````````````` 
+Validation
 
+Logging-Pino http
 
+Global Error Handling
+
+Helmet
+
+CORS
+
+Rate Limiting
 
 Swagger API done
 
