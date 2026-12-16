@@ -36,3 +36,5 @@ Checks:
        │
 Returns:
 200 OK
+
+Redis:-
