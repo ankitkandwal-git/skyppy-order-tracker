@@ -1,17 +1,23 @@
-import {createClient} from 'redis';
+import { createClient } from "redis";
 
 const redisClient = createClient({
-    url : 'redis://localhost:6379'
-})
+  url: "redis://localhost:6379",
+});
 
-redisClient.on("connect",()=>{
-    console.log("redis connected")
-})
+console.log("Initializing Redis...");
 
-redisClient.on("error",()=>{
-    console.log("redis not connected: ",err)
-})
+redisClient.on("connect", () => {
+  console.log("✅ Redis Connected");
+});
 
-await redisClient.connect()
+redisClient.on("ready", () => {
+  console.log("✅ Redis Ready");
+});
 
-export default redisClient
+redisClient.on("error", (err) => {
+  console.error("❌ Redis Error:", err);
+});
+
+await redisClient.connect();
+
+export default redisClient;

@@ -2,6 +2,7 @@ import "dotenv/config";
 import app from "./src/app.js";
 import pool from "./src/config/db.js";
 import http from "http"
+import './src/config/redis.js'
 import {Server} from 'socket.io';
 const PORT = process.env.PORT || 5000;
 const server = http.createServer(app);
