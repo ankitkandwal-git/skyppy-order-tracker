@@ -5,11 +5,9 @@ import logger from '../config/logger.js'
 import redisClient from "../config/redis.js";
 const createOrder = async (customerName) => {
   const order = await orderRepository.createOrder(customerName);
-  logger.info(
-    { orderId: order.id, customerName: order.customer_name },
-    "Order created successfully"
-  );
-  return order;
+  await redisClient.del("orders")
+  console.log('order cache is cleaned')
+  return order
 };
 
 const getAllOrders = async () => {
@@ -18,10 +16,8 @@ const getAllOrders = async () => {
     logger.info("Cache hit for orders");
     return JSON.parse(cachedOrders);
   }
-
   // Fetching from PostgreSQL on cache miss
   const orders = await orderRepository.getAllOrders();
-
   // Storing in Redis for 60 seconds
   await redisClient.setEx("orders", 60, JSON.stringify(orders));
   return orders;

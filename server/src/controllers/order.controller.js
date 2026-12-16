@@ -2,7 +2,7 @@ import asyncHandler from "./asyncHandler.js";
 import orderService from "../services/order.service.js";
 
 export const createOrder = asyncHandler(async (req, res) => {
-  const { customerName } = req.body;
+  const customerName = req.body.customerName ?? req.body.customer_name;
   const order = await orderService.createOrder(customerName);
   res.status(201).json({ order });
 });

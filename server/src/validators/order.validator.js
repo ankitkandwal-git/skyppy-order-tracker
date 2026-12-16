@@ -4,15 +4,22 @@ import {ORDER_STATUS} from '../constants/orderStatus.js'
 
 /** creating new order by order.validation */
 
+const nameField = z
+  .string()
+  .trim()
+  .min(3, "Customer name must be at least 3 characters")
+  .max(50, "Customer name cannot exceed 50 characters");
+
 export const createOrderSchema = z.object({
-    body: z.object({
-        customerName:z
-        .string()
-        .trim()
-        .min(3, "Customer name must be at least 3 characters")
-        .max(50, "Customer name cannot exceed 50 characters"),
+  body: z
+    .object({
+      customerName: nameField.optional(),
+      customer_name: nameField.optional(),
+    })
+    .refine((data) => Boolean(data.customerName || data.customer_name), {
+      message: "customerName or customer_name is required",
     }),
-})
+});
 
 /** schema for updating order status */
 
