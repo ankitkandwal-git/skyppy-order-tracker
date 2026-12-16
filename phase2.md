@@ -37,4 +37,18 @@ Checks:
 Returns:
 200 OK
 
-Redis:-
+Redis:- 
+
+install redis
+set redis connection in docker-compose.yml
+redis:
+  image: redis:7-alpine
+  container_name: skyppy-redis
+  ports:
+    - "6379:6379"
+  restart: unless-stopped
+
+  docker compose up -d redis - download redis image
+
+  config/redis.js 
+  server.js - import redis

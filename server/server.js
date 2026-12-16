@@ -36,4 +36,4 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     logger.info({ socketId: socket.id }, "Client disconnected");
   });
-});
+}); 

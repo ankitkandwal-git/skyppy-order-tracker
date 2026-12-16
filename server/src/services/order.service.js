@@ -2,6 +2,7 @@ import orderRepository from "../repositories/order.repository.js";
 import { isValidateTransition } from "./stateMachine.js";
 import SocketService from "./socket.service.js";
 import logger from '../config/logger.js'
+import redisClient from "../config/redis.js";
 const createOrder = async (customerName) => {
   const order = await orderRepository.createOrder(customerName);
   logger.info(
@@ -12,7 +13,18 @@ const createOrder = async (customerName) => {
 };
 
 const getAllOrders = async () => {
-  return orderRepository.getAllOrders();
+  const cachedOrders = await redisClient.get("orders");
+  if (cachedOrders) {
+    logger.info("Cache hit for orders");
+    return JSON.parse(cachedOrders);
+  }
+
+  // Fetching from PostgreSQL on cache miss
+  const orders = await orderRepository.getAllOrders();
+
+  // Storing in Redis for 60 seconds
+  await redisClient.setEx("orders", 60, JSON.stringify(orders));
+  return orders;
 };
 
 const getOrderById = async (id) => {
