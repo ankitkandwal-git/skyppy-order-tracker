@@ -10,7 +10,8 @@ const options = {
     },
     servers: [
       {
-        url: "http://localhost:5000",
+        // Base URL for API v1 endpoints
+        url: "http://localhost:5000/api/v1",
       },
     ],
   },

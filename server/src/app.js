@@ -21,9 +21,10 @@ app.get("/", (req, res) => {
   res.send("Skyapp backend running");
 });
 
-app.use("/orders", orderRoutes);
-app.use("/orders", riderRoutes);
-app.use("/simulate", simulationRoutes);
+// Versioned API routes (v1)
+app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/orders", riderRoutes);
+app.use("/api/v1/simulate", simulationRoutes);
 app.use(loggerMiddleware)
 app.use('/api-docs',swaggerUi.serve,swaggerUi.setup(swaggerSpec))
 app.use(errorMiddleware)

@@ -11,7 +11,7 @@ from '../validators/order.validator.js'
 const router = express.Router();
 /**
  * @swagger
- * /orders:
+ * /api/v1/orders:
  *   post:
  *     summary: Create a new order
  *     tags:
@@ -30,10 +30,11 @@ const router = express.Router();
  *       201:
  *         description: Order created successfully
  */
+
 router.post("/", validate(createOrderSchema), createOrder);
 /**
  * @swagger
- * /orders:
+ * /api/v1/orders:
  *   get:
  *     summary: Get all orders
  *     tags:
