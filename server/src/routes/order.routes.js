@@ -9,7 +9,27 @@ import {
 import{createOrderSchema,updateOrderStatusSchema,orderIdSchema} 
 from '../validators/order.validator.js'
 const router = express.Router();
-
+/**
+ * @swagger
+ * /orders:
+ *   post:
+ *     summary: Create a new order
+ *     tags:
+ *       - Orders
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               customer_name:
+ *                 type: string
+ *                 example: Ankit
+ *     responses:
+ *       201:
+ *         description: Order created successfully
+ */
 router.post("/", validate(createOrderSchema), createOrder);
 /**
  * @swagger
