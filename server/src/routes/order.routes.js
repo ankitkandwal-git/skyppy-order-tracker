@@ -11,6 +11,17 @@ from '../validators/order.validator.js'
 const router = express.Router();
 
 router.post("/", validate(createOrderSchema), createOrder);
+/**
+ * @swagger
+ * /orders:
+ *   get:
+ *     summary: Get all orders
+ *     tags:
+ *       - Orders
+ *     responses:
+ *       200:
+ *         description: List of all orders
+ */
 router.get("/", getAllOrder);
 router.get("/:id", validate(orderIdSchema), getOrderbyId);
 router.patch("/:id/status", validate(updateOrderStatusSchema), updateOrderStatus);

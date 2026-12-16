@@ -8,6 +8,8 @@ import riderRoutes from "./routes/rider.routes.js";
 import simulationRoutes from "./routes/simulation.routes.js";
 import loggerMiddleware  from "./middleware/logger.middleware.js";
 import errorMiddleware  from "./middleware/error.middleware.js";
+import swaggerSpec from './config/swagger.js';
+import swaggerUi from 'swagger-ui-express';
 const app = express();
 
 app.use(cors(corsOptions));
@@ -23,6 +25,6 @@ app.use("/orders", orderRoutes);
 app.use("/orders", riderRoutes);
 app.use("/simulate", simulationRoutes);
 app.use(loggerMiddleware)
-
+app.use('/api-docs',swaggerUi.serve,swaggerUi.setup(swaggerSpec))
 app.use(errorMiddleware)
 export default app;
