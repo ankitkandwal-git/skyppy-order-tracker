@@ -2,7 +2,7 @@ import pool from '../config/db.js';
 
 export const healthCheck = async(req,res) =>{
     try{
-        await pool.query('SELECT1')
+        await pool.query('SELECT 1')
         res.status(200).json({
             status: 'UP',
             database: 'Connected',

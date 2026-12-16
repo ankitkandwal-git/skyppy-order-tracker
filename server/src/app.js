@@ -10,6 +10,7 @@ import loggerMiddleware  from "./middleware/logger.middleware.js";
 import errorMiddleware  from "./middleware/error.middleware.js";
 import swaggerSpec from './config/swagger.js';
 import swaggerUi from 'swagger-ui-express';
+import healthRoutes from './routes/health.routes.js'
 const app = express();
 
 app.use(cors(corsOptions));
@@ -25,6 +26,7 @@ app.get("/", (req, res) => {
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/orders", riderRoutes);
 app.use("/api/v1/simulate", simulationRoutes);
+app.use("/api/v1/health",healthRoutes)
 app.use(loggerMiddleware)
 app.use('/api-docs',swaggerUi.serve,swaggerUi.setup(swaggerSpec))
 app.use(errorMiddleware)
