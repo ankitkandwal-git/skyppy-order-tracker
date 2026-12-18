@@ -10,4 +10,20 @@ How nginx work:
            Nginx
       ┌──────┼──────┐
       ▼      ▼      ▼
- Backend1 Backend2 Backend3
+ Backend1 Backend2 Backend3 
+
+ Firstly setup the reverse proxy to server :
+ 
+ Browser
+    │
+    ▼
+localhost:8080
+    │
+    ▼
+Nginx
+    │
+    ▼
+Express (5000)
+    │
+    ▼
+PostgreSQL + Redis
