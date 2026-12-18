@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import  connection from './src/config/bullmq.js'
+import  connection from '../config/bullmq.js'
 
 
 const orderQueue = new Queue("orderQueue", {
