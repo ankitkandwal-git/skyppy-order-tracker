@@ -1,10 +1,6 @@
 import { Queue } from "bullmq";
+import  connection from './src/config/bullmq.js'
 
-const connection = {
-  host: "127.0.0.1",
-  port: 6379,
-  maxRetriesPerRequest: null,
-};
 
 const orderQueue = new Queue("orderQueue", {
   connection,
