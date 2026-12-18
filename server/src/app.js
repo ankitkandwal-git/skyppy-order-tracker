@@ -22,6 +22,14 @@ app.get("/", (req, res) => {
   res.send("Skyapp backend running");
 });
 
+app.use((req,res,next)=>{
+  console.log(`Server handled by Backend ${process.env.PORT}`);
+  next();
+})
+
+
+
+
 // Versioned API routes (v1)
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/orders", riderRoutes);
