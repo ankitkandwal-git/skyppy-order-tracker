@@ -1,9 +1,13 @@
-import {Queue} from 'bullmq'
+import { Queue } from "bullmq";
 
-const orderQueue = new Queue("orderQueue",{
-    connection: {
-        host: '127.0.0.1',
-        port:6379,
-    }
-})
-export default orderQueue
+const connection = {
+  host: "127.0.0.1",
+  port: 6379,
+  maxRetriesPerRequest: null,
+};
+
+const orderQueue = new Queue("orderQueue", {
+  connection,
+});
+
+export default orderQueue;
