@@ -1,3 +1,6 @@
                 PHASE 3 - Asynchronous Processing 
             
-BullMQ(Background Jobs):-
+1. BullMQ(Background Jobs):-
+install bullmq 
+### set connection
+establish connection in /queues/order.queue.js

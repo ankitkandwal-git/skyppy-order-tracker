@@ -3,11 +3,17 @@ import { isValidateTransition } from "./stateMachine.js";
 import SocketService from "./socket.service.js";
 import logger from '../config/logger.js'
 import redisClient from "../config/redis.js";
+import orderQueue from "../queues/order.queue.js";
+
 
 const createOrder = async (customerName) => {
   const order = await orderRepository.createOrder(customerName);
   await redisClient.del("orders")
   console.log('order cache is cleaned')
+  await orderQueue.add("order-created",{
+    customerName:order.customer_name,
+    orderId: order.id
+  })
   return order
 };
 
