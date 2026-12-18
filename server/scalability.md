@@ -1,3 +1,13 @@
 This readme file is the tracker of how do I scale by backend.
 
-1. STEP1 : Nginx
+1. STEP1 : NGINX
+Definition : It act as a load balancer and reverse proxy to server
+
+How nginx work:
+          Client
+             │
+             ▼
+           Nginx
+      ┌──────┼──────┐
+      ▼      ▼      ▼
+ Backend1 Backend2 Backend3
