@@ -51,4 +51,6 @@ redis:
   docker compose up -d redis - download redis image
 
   config/redis.js 
-  server.js - import redis
+  server.js - import redis 
+
+  redis on repository service api
