@@ -4,3 +4,5 @@
 install bullmq 
 ### set connection
 establish connection in /queues/order.queue.js
+### set job to queue
+make a worker file to simulate job queue
