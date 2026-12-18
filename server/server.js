@@ -8,6 +8,8 @@ const PORT = process.env.PORT || 5000;
 const server = http.createServer(app);
 import {initialSocket} from './src/socket/socket.js'
 import logger from './src/config/logger.js'
+import './src/queue/order.worker.js'
+
 pool.query("SELECT NOW()")
   .then(() => {
     logger.info("PostgreSQL connected");
