@@ -2,12 +2,12 @@ import http from "k6/http";
 import { check } from "k6";
 
 export const options = {
-  vus: 10,
-  duration: "10s",
+  vus: 500,
+  duration: "30s",
 };
 
 export default function () {
-  const res = http.get("http://127.0.0.1:8080/api/v1/orders");
+  const res = http.get("http://[::1]:8080/api/v1/orders");
 
   if (res.status !== 200 && __ITER === 0 && __VU === 1) {
     console.log("STATUS:", res.status, "BODY:", res.body);
