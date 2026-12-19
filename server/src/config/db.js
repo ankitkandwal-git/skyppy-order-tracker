@@ -10,5 +10,26 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
 });
+const client = await pool.connect();
 
+const result = await client.query(`
+SELECT
+    current_database(),
+    current_user,
+    current_schema(),
+    inet_server_addr(),
+    inet_server_port();
+`);
+
+console.log(result.rows);
+
+const tables = await client.query(`
+SELECT tablename
+FROM pg_tables
+WHERE schemaname='public';
+`);
+
+console.log("Tables:", tables.rows);
+
+client.release();
 export default pool;
