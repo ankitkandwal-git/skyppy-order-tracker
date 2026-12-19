@@ -10,6 +10,6 @@ export const options = {
 export default function(){
     const res = http.get('http://localhost:8080/api/v1/orders')
     check(res,{
-        "Status is 200 ":(r)=r.status===200
+        "Status is 200 ":(res)=r.status===200
     })
 } 
