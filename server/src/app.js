@@ -13,6 +13,8 @@ import swaggerUi from 'swagger-ui-express';
 import healthRoutes from './routes/health.routes.js'
 const app = express();
 
+app.set("trust proxy", 1);
+
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(helmet())
