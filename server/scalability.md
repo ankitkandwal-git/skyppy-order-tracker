@@ -29,3 +29,6 @@ Express (5000)
 PostgreSQL + Redis 
 
 ## testing 
+
+
+2. Redis Adapter for WebSocket
